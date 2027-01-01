@@ -23,7 +23,7 @@ def process(raw: dict, store: Store) -> list[tuple[ScoredFinding, Action]]:
     for finding in detect(event, store):
         key = f"finding/{finding.resource_id}"
         asset = store.get_asset(finding.resource_id)
-        earlier = store.count_since(key, event.time - KEEP)
+        earlier = store.count_since(key, event.time - KEEP, event.id)
         scored = score(finding, asset, earlier)
         results.append((scored, plan(scored)))
         store.record(key, event.time, f"{event.id}/{finding.rule_id}")

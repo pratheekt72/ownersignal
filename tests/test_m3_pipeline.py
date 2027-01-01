@@ -95,3 +95,9 @@ def process_ready(s):
         def record(self, *a): pass
         def count_since(self, *a): return 0
     brute_force(normalize(s["events"][0]), NoStore())
+
+
+def test_duplicate_delivery_keeps_the_same_score(store):
+    (first, _), = process(raw("OS-07"), store)
+    (again, _), = process(raw("OS-07"), store)
+    assert again.score == first.score

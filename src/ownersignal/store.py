@@ -64,12 +64,18 @@ class Store:
             "expires_at": int((when + KEEP).timestamp()),
         })
 
-    def count_since(self, subject: str, since: datetime) -> int:
-        """Count rows for subject at or after since. Use query with a
-        KeyConditionExpression, not scan, and Select="COUNT".
+    def count_since(self, subject: str, since: datetime, skip_event: str | None = None) -> int:
+        """Count rows for subject at or after since, leaving out any row that
+        skip_event saved itself. Without that, a repeat delivery of an event
+        would count its own first delivery as an earlier finding.
         """
         result = self.activity.query(
-            Select="COUNT",
             KeyConditionExpression=Key("subject").eq(subject) & Key("sort").gte(since.isoformat()),
         )
-        return result["Count"]
+        count = 0
+        for row in result["Items"]:
+            # sort looks like "<time>#<event id>/<rule id>"
+            saved_by = row["sort"].split("#")[1].split("/")[0]
+            if saved_by != skip_event:
+                count += 1
+        return count
