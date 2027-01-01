@@ -1,4 +1,4 @@
-"""Join the pieces. MILESTONE 3."""
+"""Join the pieces."""
 from .events import normalize
 from .models import Action, ScoredFinding
 from .respond import plan
@@ -18,4 +18,13 @@ def process(raw: dict, store: Store) -> list[tuple[ScoredFinding, Action]]:
          f"{event.id}/{rule_id}" as the event ID
     Count before you record, or every finding counts itself.
     """
-    raise NotImplementedError("process")
+    event = normalize(raw)
+    results = []
+    for finding in detect(event, store):
+        key = f"finding/{finding.resource_id}"
+        asset = store.get_asset(finding.resource_id)
+        earlier = store.count_since(key, event.time - KEEP)
+        scored = score(finding, asset, earlier)
+        results.append((scored, plan(scored)))
+        store.record(key, event.time, f"{event.id}/{finding.rule_id}")
+    return results

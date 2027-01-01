@@ -1,4 +1,4 @@
-"""Context-aware risk scoring. MILESTONE 3.
+"""Context-aware risk scoring.
 
 The same event should rank differently on a critical database and a sandbox.
 Score, out of 100:
@@ -23,4 +23,18 @@ def score(finding: Finding, asset: Asset, earlier_findings: int) -> ScoredFindin
     that added points, such as "critical asset: +30", so an alert explains
     itself. A part worth 0 gets no line.
     """
-    raise NotImplementedError("score")
+    parts = [(f"severity {finding.severity}", finding.severity * 6),
+             (f"criticality {asset.criticality}", CRITICALITY[asset.criticality]),
+             ("no owner", 0 if asset.owner else 10),
+             ("earlier findings", min(10, 5 * earlier_findings))]
+    total = min(100, sum(points for _, points in parts))
+    if total >= 80:
+        priority = "P1"
+    elif total >= 60:
+        priority = "P2"
+    elif total >= 40:
+        priority = "P3"
+    else:
+        priority = "P4"
+    reasons = [f"{name}: +{points}" for name, points in parts if points]
+    return ScoredFinding(finding, asset, total, priority, reasons)

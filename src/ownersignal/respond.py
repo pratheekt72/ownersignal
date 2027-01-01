@@ -1,4 +1,4 @@
-"""Decide what to do about a finding. MILESTONE 3.
+"""Decide what to do about a finding.
 
 This file only decides. It never calls AWS. Keeping the decision apart from
 the action means you can test every branch with no account and no risk.
@@ -18,4 +18,14 @@ def plan(scored: ScoredFinding) -> Action:
                       "critical" or "unknown": automation that breaks
                       production is its own incident.
     """
-    raise NotImplementedError("plan")
+    containment = {"OS-07": "revoke_ingress", "OS-03": "deactivate_key"}
+    kind = "notify"
+    if scored.priority in {"P1", "P2"}:
+        kind = containment.get(scored.finding.rule_id, "notify")
+    risky = scored.asset.criticality in {"critical", "unknown"}
+    return Action(
+        kind=kind,
+        target=scored.finding.resource_id,
+        notify=scored.asset.owner or SECURITY_TEAM,
+        needs_approval=kind != "notify" and risky,
+    )

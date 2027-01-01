@@ -1,4 +1,4 @@
-"""DynamoDB storage. MILESTONE 2: you write get_asset, record and count_since.
+"""DynamoDB storage.
 
 Two tables:
   assets    partition key resource_id. Who owns what.
@@ -45,7 +45,10 @@ class Store:
         Never raise for a missing asset: an unowned resource is a finding,
         not an error.
         """
-        raise NotImplementedError("get_asset")
+        item = self.assets.get_item(Key={"resource_id": resource_id}).get("Item")
+        if not item:
+            return Asset(resource_id)
+        return Asset(resource_id, item.get("owner"), item.get("criticality", "unknown"))
 
     def record(self, subject: str, when: datetime, event_id: str) -> None:
         """Save one row to self.activity with these attributes:
@@ -55,10 +58,18 @@ class Store:
         EventBridge can deliver an event twice. Why does this sort key make
         that harmless? Work it out before you move on.
         """
-        raise NotImplementedError("record")
+        self.activity.put_item(Item={
+            "subject": subject,
+            "sort": f"{when.isoformat()}#{event_id}",
+            "expires_at": int((when + KEEP).timestamp()),
+        })
 
     def count_since(self, subject: str, since: datetime) -> int:
         """Count rows for subject at or after since. Use query with a
         KeyConditionExpression, not scan, and Select="COUNT".
         """
-        raise NotImplementedError("count_since")
+        result = self.activity.query(
+            Select="COUNT",
+            KeyConditionExpression=Key("subject").eq(subject) & Key("sort").gte(since.isoformat()),
+        )
+        return result["Count"]
