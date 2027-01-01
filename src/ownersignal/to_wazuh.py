@@ -4,6 +4,10 @@ Matching the real shape matters: a rule tested on a different one can pass
 here and then never fire on real logs.
 """
 
+# CloudTrail sends these as null or as an object. Wazuh's database accepts only
+# one type per field and drops alerts that don't fit, so always send an object.
+OBJECT_FIELDS = ("additionalEventData", "responseElements", "requestParameters")
+
 
 def unwrap(value):
     """Wazuh's AWS module replaces a one-item list with the item itself."""
@@ -14,4 +18,8 @@ def unwrap(value):
 
 
 def to_wazuh(event: dict) -> dict:
-    return {"integration": "aws", "aws": {**unwrap(event), "source": "cloudtrail"}}
+    aws = {**unwrap(event), "source": "cloudtrail"}
+    for name in OBJECT_FIELDS:
+        if name in aws and not isinstance(aws[name], dict):
+            aws[name] = {"string": str(aws[name])}
+    return {"integration": "aws", "aws": aws}
