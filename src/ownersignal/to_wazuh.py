@@ -1,14 +1,17 @@
-"""Print the scenarios as JSON lines in the format Wazuh's AWS module emits.
+"""Put CloudTrail events in the shape Wazuh's AWS module gives them.
 
-Provided.  Run: python -m ownersignal.to_wazuh
-Wazuh's built-in AWS rules look for integration=aws and aws.source=cloudtrail,
-so the same custom rules work on these lines and on real CloudTrail logs.
+Matching the real shape matters: a rule tested on a different one can pass
+here and then never fire on real logs.
 """
-import json
 
-from .evaluate import load
 
-if __name__ == "__main__":
-    for scenario in load():
-        for event in scenario["events"]:
-            print(json.dumps({"integration": "aws", "aws": {**event, "source": "cloudtrail"}}))
+def unwrap(value):
+    """Wazuh's AWS module replaces a one-item list with the item itself."""
+    if not isinstance(value, dict):
+        return value
+    return {k: v[0] if isinstance(v, list) and len(v) == 1 else unwrap(v)
+            for k, v in value.items()}
+
+
+def to_wazuh(event: dict) -> dict:
+    return {"integration": "aws", "aws": {**unwrap(event), "source": "cloudtrail"}}

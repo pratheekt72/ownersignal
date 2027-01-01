@@ -1,13 +1,16 @@
-<!-- MILESTONE 4. OS-01 is done. You add 100102 to 100110 for OS-02 to OS-10.
-     Custom rule IDs start at 100000.
+<!-- OwnerSignal rules for Wazuh 4.14. Rule 1001NN is detection OS-NN.
 
-     if_sid picks the built-in AWS rule to build on:
-       80253  any ConsoleLogin
-       80254  a failed ConsoleLogin
-       80202  any CloudTrail event whose name is in Wazuh's event-name list
-       80200  any AWS event (use this if 80202 doesn't match your event)
-     For OS-10, look at how built-in rule 80255 counts repeated failures. -->
+     Most build on 80200 (any AWS event), not 80202. Rule 80202 only matches
+     event names in a built-in list, and that list lacks DeleteTrail,
+     DeleteDetector and the S3 public access block events.
+
+     Rules that look inside lists match the raw JSON with a regex. Wazuh's AWS
+     module turns a one-item list into a plain object, so field paths differ.
+
+     Wazuh 4.14 ships older ATT&CK IDs. T1562.008, .001 and .007 are now
+     T1685.002, T1685 and T1686.001. -->
 <group name="ownersignal,aws,">
+
   <rule id="100101" level="12">
     <if_sid>80253</if_sid>
     <field name="aws.userIdentity.type">^Root$</field>
@@ -15,4 +18,103 @@
     <description>OS-01: root user signed in to the console</description>
     <mitre><id>T1078.004</id></mitre>
   </rule>
+
+  <rule id="100102" level="8">
+    <if_sid>80253</if_sid>
+    <field name="aws.userIdentity.type">^IAMUser$</field>
+    <field name="aws.responseElements.ConsoleLogin">^Success$</field>
+    <field name="aws.additionalEventData.MFAUsed">^No$</field>
+    <description>OS-02: $(aws.userIdentity.userName) signed in without MFA</description>
+    <mitre><id>T1078.004</id></mitre>
+  </rule>
+
+  <!-- Wazuh can't compare two fields of one event, so this also fires when a
+       user names themselves. The Lambda rule is exact. -->
+  <rule id="100103" level="9">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^CreateAccessKey$</field>
+    <field name="aws.requestParameters.userName">\.+</field>
+    <description>OS-03: $(aws.userIdentity.userName) created an access key for $(aws.requestParameters.userName)</description>
+    <mitre><id>T1098.001</id></mitre>
+  </rule>
+
+  <rule id="100104" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^AttachUserPolicy$|^AttachRolePolicy$|^AttachGroupPolicy$</field>
+    <field name="aws.requestParameters.policyArn">/AdministratorAccess$</field>
+    <description>OS-04: AdministratorAccess attached by $(aws.userIdentity.userName)</description>
+    <mitre><id>T1098.003</id></mitre>
+  </rule>
+
+  <rule id="100105" level="13">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^StopLogging$|^DeleteTrail$</field>
+    <description>OS-05: CloudTrail logging stopped or deleted ($(aws.requestParameters.name))</description>
+    <mitre><id>T1562.008</id></mitre>
+  </rule>
+
+  <rule id="100106" level="13">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^DeleteDetector$</field>
+    <description>OS-06: GuardDuty detector deleted</description>
+    <mitre><id>T1562.001</id></mitre>
+  </rule>
+
+  <!-- Port 22 or 3389 exactly, or all traffic. A wider range such as 0-1024
+       is missed here. The Lambda rule catches it. -->
+  <rule id="100107" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^AuthorizeSecurityGroupIngress$</field>
+    <regex type="pcre2">(?=.*("ipProtocol":\s*"-1"|"fromPort":\s*(22|3389)\b))(?=.*("0\.0\.0\.0/0"|"::/0"))</regex>
+    <description>OS-07: SSH or RDP opened to the internet on $(aws.requestParameters.groupId)</description>
+    <mitre><id>T1562.007</id></mitre>
+  </rule>
+
+  <rule id="100108" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^DeleteBucketPublicAccessBlock$</field>
+    <description>OS-08: public access block removed from $(aws.requestParameters.bucketName)</description>
+    <mitre><id>T1530</id></mitre>
+  </rule>
+
+  <rule id="100118" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^PutBucketPublicAccessBlock$</field>
+    <regex type="pcre2">"(BlockPublicAcls|IgnorePublicAcls|BlockPublicPolicy|RestrictPublicBuckets)":\s*false</regex>
+    <description>OS-08: public access block weakened on $(aws.requestParameters.bucketName)</description>
+    <mitre><id>T1530</id></mitre>
+  </rule>
+
+  <rule id="100109" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName">^ModifySnapshotAttribute$</field>
+    <regex type="pcre2">"add":\s*\{\s*"items":[^\]}]*"group":\s*"all"</regex>
+    <description>OS-09: EBS snapshot $(aws.requestParameters.snapshotId) made public</description>
+    <mitre><id>T1537</id></mitre>
+  </rule>
+
+  <!-- Counts failures per IP. It replaces built-in rules 80254 and 80255, which
+       count failures from every IP together. -->
+  <rule id="100120" level="6">
+    <if_sid>80253</if_sid>
+    <field name="aws.responseElements.ConsoleLogin">^Failure$</field>
+    <description>Failed console sign-in from $(aws.sourceIPAddress)</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="100110" level="10" frequency="5" timeframe="600">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_field>aws.sourceIPAddress</same_field>
+    <description>OS-10: repeated failed sign-ins from $(aws.sourceIPAddress)</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- The call was denied, so nothing changed. Still worth a quiet alert. -->
+  <rule id="100190" level="5">
+    <if_sid>100103,100104,100105,100106,100107,100108,100118,100109</if_sid>
+    <field name="aws.errorCode">\.+</field>
+    <description>Blocked attempt: $(aws.eventName) by $(aws.userIdentity.userName), $(aws.errorCode)</description>
+  </rule>
+
 </group>
