@@ -1,0 +1,64 @@
+"""DynamoDB storage. MILESTONE 2: you write get_asset, record and count_since.
+
+Two tables:
+  assets    partition key resource_id. Who owns what.
+  activity  partition key subject, sort key sort. What happened, and when.
+"""
+from datetime import datetime, timedelta
+
+import boto3
+from boto3.dynamodb.conditions import Key
+
+from .models import Asset
+
+KEEP = timedelta(days=30)
+
+
+def create_tables(dynamodb) -> None:
+    """For tests and local runs. In AWS, Terraform creates these. Provided."""
+    for name, keys in {"assets": ["resource_id"], "activity": ["subject", "sort"]}.items():
+        dynamodb.create_table(
+            TableName=f"ownersignal-{name}",
+            KeySchema=[{"AttributeName": k, "KeyType": t} for k, t in zip(keys, ["HASH", "RANGE"])],
+            AttributeDefinitions=[{"AttributeName": k, "AttributeType": "S"} for k in keys],
+            BillingMode="PAY_PER_REQUEST",
+        )
+
+
+class Store:
+    def __init__(self, dynamodb=None):
+        dynamodb = dynamodb or boto3.resource("dynamodb")
+        self.assets = dynamodb.Table("ownersignal-assets")
+        self.activity = dynamodb.Table("ownersignal-activity")
+
+    def put_asset(self, asset: Asset) -> None:
+        """Provided."""
+        self.assets.put_item(Item={
+            "resource_id": asset.resource_id,
+            "owner": asset.owner,
+            "criticality": asset.criticality,
+        })
+
+    def get_asset(self, resource_id: str) -> Asset:
+        """Look up an asset. If it isn't in the table, return
+        Asset(resource_id), which has no owner and "unknown" criticality.
+        Never raise for a missing asset: an unowned resource is a finding,
+        not an error.
+        """
+        raise NotImplementedError("get_asset")
+
+    def record(self, subject: str, when: datetime, event_id: str) -> None:
+        """Save one row to self.activity with these attributes:
+          subject     as given
+          sort        f"{when.isoformat()}#{event_id}"
+          expires_at  int timestamp of when + KEEP (DynamoDB TTL deletes it)
+        EventBridge can deliver an event twice. Why does this sort key make
+        that harmless? Work it out before you move on.
+        """
+        raise NotImplementedError("record")
+
+    def count_since(self, subject: str, since: datetime) -> int:
+        """Count rows for subject at or after since. Use query with a
+        KeyConditionExpression, not scan, and Select="COUNT".
+        """
+        raise NotImplementedError("count_since")

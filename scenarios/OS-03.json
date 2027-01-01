@@ -1,0 +1,35 @@
+{
+  "name": "Key created for another user",
+  "expected_rule": "OS-03",
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/dev-sam",
+        "accountId": "111122223333",
+        "userName": "dev-sam"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.50",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": {
+        "userName": "ci-deploy"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "ci-deploy",
+          "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+          "status": "Active"
+        }
+      },
+      "eventID": "00000000-0000-4000-8000-000000000003",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

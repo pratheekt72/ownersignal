@@ -1,0 +1,41 @@
+{
+  "name": "EBS snapshot made public",
+  "expected_rule": "OS-09",
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/dev-sam",
+        "accountId": "111122223333",
+        "userName": "dev-sam"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "ec2.amazonaws.com",
+      "eventName": "ModifySnapshotAttribute",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.50",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": {
+        "snapshotId": "snap-0f00ba12",
+        "createVolumePermission": {
+          "add": {
+            "items": [
+              {
+                "group": "all"
+              }
+            ]
+          }
+        },
+        "attributeType": "CREATE_VOLUME_PERMISSION"
+      },
+      "responseElements": {
+        "_return": true
+      },
+      "eventID": "00000000-0000-4000-8000-000000000009",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

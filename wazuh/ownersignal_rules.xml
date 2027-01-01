@@ -1,0 +1,18 @@
+<!-- MILESTONE 4. OS-01 is done. You add 100102 to 100110 for OS-02 to OS-10.
+     Custom rule IDs start at 100000.
+
+     if_sid picks the built-in AWS rule to build on:
+       80253  any ConsoleLogin
+       80254  a failed ConsoleLogin
+       80202  any CloudTrail event whose name is in Wazuh's event-name list
+       80200  any AWS event (use this if 80202 doesn't match your event)
+     For OS-10, look at how built-in rule 80255 counts repeated failures. -->
+<group name="ownersignal,aws,">
+  <rule id="100101" level="12">
+    <if_sid>80253</if_sid>
+    <field name="aws.userIdentity.type">^Root$</field>
+    <field name="aws.responseElements.ConsoleLogin">^Success$</field>
+    <description>OS-01: root user signed in to the console</description>
+    <mitre><id>T1078.004</id></mitre>
+  </rule>
+</group>

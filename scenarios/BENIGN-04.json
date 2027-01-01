@@ -1,0 +1,30 @@
+{
+  "name": "Read-only policy attached",
+  "expected_rule": null,
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/ci-deploy",
+        "accountId": "111122223333",
+        "userName": "ci-deploy"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "AttachUserPolicy",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.50",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": {
+        "userName": "dev-sam",
+        "policyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      },
+      "responseElements": null,
+      "eventID": "00000000-0000-4000-8000-000000000018",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

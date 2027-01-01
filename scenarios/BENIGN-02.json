@@ -1,0 +1,33 @@
+{
+  "name": "Sign-in with MFA",
+  "expected_rule": null,
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/dev-sam",
+        "accountId": "111122223333",
+        "userName": "dev-sam"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.50",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": null,
+      "responseElements": {
+        "ConsoleLogin": "Success"
+      },
+      "additionalEventData": {
+        "MobileVersion": "No",
+        "MFAUsed": "Yes"
+      },
+      "eventID": "00000000-0000-4000-8000-000000000016",
+      "eventType": "AwsConsoleSignIn",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

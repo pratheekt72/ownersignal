@@ -1,0 +1,32 @@
+{
+  "name": "Failed root sign-in",
+  "expected_rule": null,
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "Root",
+        "principalId": "111122223333",
+        "arn": "arn:aws:iam::111122223333:root",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.50",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": null,
+      "responseElements": {
+        "ConsoleLogin": "Failure"
+      },
+      "additionalEventData": {
+        "MobileVersion": "No",
+        "MFAUsed": "Yes"
+      },
+      "eventID": "00000000-0000-4000-8000-000000000015",
+      "eventType": "AwsConsoleSignIn",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

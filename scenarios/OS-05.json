@@ -1,0 +1,29 @@
+{
+  "name": "CloudTrail logging stopped",
+  "expected_rule": "OS-05",
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/ci-deploy",
+        "accountId": "111122223333",
+        "userName": "ci-deploy"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "StopLogging",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.50",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": {
+        "name": "org-trail"
+      },
+      "responseElements": null,
+      "eventID": "00000000-0000-4000-8000-000000000005",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

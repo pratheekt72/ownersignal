@@ -1,0 +1,60 @@
+{
+  "name": "Two failed sign-ins",
+  "expected_rule": null,
+  "events": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/dev-sam",
+        "accountId": "111122223333",
+        "userName": "dev-sam"
+      },
+      "eventTime": "2026-12-01T14:00:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "198.51.100.77",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": null,
+      "responseElements": {
+        "ConsoleLogin": "Failure"
+      },
+      "additionalEventData": {
+        "MobileVersion": "No",
+        "MFAUsed": "Yes"
+      },
+      "eventID": "00000000-0000-4000-8000-000000000024",
+      "eventType": "AwsConsoleSignIn",
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEXAMPLE",
+        "arn": "arn:aws:iam::111122223333:user/dev-sam",
+        "accountId": "111122223333",
+        "userName": "dev-sam"
+      },
+      "eventTime": "2026-12-01T14:01:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "198.51.100.77",
+      "userAgent": "ownersignal-simulation",
+      "requestParameters": null,
+      "responseElements": {
+        "ConsoleLogin": "Failure"
+      },
+      "additionalEventData": {
+        "MobileVersion": "No",
+        "MFAUsed": "Yes"
+      },
+      "eventID": "00000000-0000-4000-8000-000000000025",
+      "eventType": "AwsConsoleSignIn",
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}
